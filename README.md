@@ -61,6 +61,7 @@ UPSTREAM.conf
 | `lzc-build.yml` | 打包配置：内容目录、构建脚本 |
 | `build.sh` | 构建脚本：拉上游 → pnpm 构建 → 产出 `site/` |
 | `UPSTREAM.conf` | 上游版本指针（仓库地址 + commit） |
+| `package-lock.json` | 空锁文件，仅供 CI 的 setup-node 缓存用（仓库本身没有 npm 依赖） |
 | `.github/lazycat-action.yml` | LazyCat Action 配置（构建 + 发布喵喵商店） |
 | `.github/workflows/lazycat.yml` | CI 工作流 |
 | `icon.png` | 应用图标 |

@@ -16,8 +16,20 @@ rm -rf upstream site
 mkdir -p upstream
 git init --quiet upstream
 git -C upstream remote add origin "$UPSTREAM_REPO"
-# 直接按 commit 取（浅克隆），避免拉整个历史
-git -C upstream fetch --quiet --depth 1 origin "$UPSTREAM_COMMIT"
+# 直接按 commit 取（浅克隆），避免拉整个历史。网络抖动时重试，避免整次构建因一次 TLS 中断失败
+FETCH_OK=0
+for attempt in 1 2 3 4 5; do
+  if git -C upstream fetch --quiet --depth 1 origin "$UPSTREAM_COMMIT"; then
+    FETCH_OK=1
+    break
+  fi
+  echo "==> fetch attempt ${attempt} failed, retrying in 5s" >&2
+  sleep 5
+done
+if [ "$FETCH_OK" != "1" ]; then
+  echo "ERROR: failed to fetch upstream commit $UPSTREAM_COMMIT" >&2
+  exit 1
+fi
 git -C upstream checkout --quiet --detach FETCH_HEAD
 
 ACTUAL_COMMIT="$(git -C upstream rev-parse HEAD)"
@@ -27,14 +39,14 @@ if [ "$ACTUAL_COMMIT" != "$UPSTREAM_COMMIT" ]; then
 fi
 echo "==> checked out $ACTUAL_COMMIT ($(git -C upstream log -1 --format=%cs))"
 
-# pnpm 版本与上游 CI 一致（pnpm 10）。装到仓库内的独立前缀并放到 PATH 最前面，
-# 避免机器上已有的其它 pnpm 版本（如 12）被误用。
-if ! command -v pnpm >/dev/null 2>&1 || ! pnpm --version | grep -q '^10\.'; then
+# pnpm 版本与上游 CI 一致（pnpm 10）。装到仓库内的独立前缀并放到 PATH 最前面：
+# 不依赖系统/corepack 里已有的 pnpm，避免版本不一致导致构建结果不同。
+if [ ! -x .pnpm-home/node_modules/.bin/pnpm ] || ! .pnpm-home/node_modules/.bin/pnpm --version 2>/dev/null | grep -q '^10\.'; then
   echo "==> installing pnpm 10 into local prefix"
   rm -rf .pnpm-home
   npm install --silent --no-audit --no-fund --prefix .pnpm-home pnpm@10
-  export PATH="$PWD/.pnpm-home/node_modules/.bin:$PATH"
 fi
+export PATH="$PWD/.pnpm-home/node_modules/.bin:$PATH"
 echo "==> pnpm $(pnpm --version), node $(node --version)"
 if ! pnpm --version | grep -q '^10\.'; then
   echo "ERROR: expected pnpm 10.x, got $(pnpm --version)" >&2
