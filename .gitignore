@@ -1,0 +1,12 @@
+*.lpk
+dist/
+.lazycat-build/
+.lzc-dtl-cache.json
+.DS_Store
+
+# 构建产物与上游源码都不入库
+site/
+upstream/
+
+# build.sh 本地安装的 pnpm
+.pnpm-home/

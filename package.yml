@@ -1,0 +1,21 @@
+package: community.lazycat.app.type-review
+version: 0.1.0
+name: TYPE 打字练习
+description: "Adaptive typing practice on real prose: drill your weak keys, run timed benchmarks, and see per-key accuracy heatmaps. Import your own .txt/.md corpus, export your profile as JSON, and practice offline with no signup."
+min_os_version: 1.5.0
+homepage: https://github.com/xiaolai/type-review
+author: xiaolai
+license: MIT
+permissions:
+  required:
+    - net.internet
+locales:
+  zh:
+    name: "TYPE 打字练习"
+    description: "基于真实文章的盲打/自适应打字练习：针对薄弱按键强化训练、跑基准测试、查看单键准确率热力图，可导入自己的 .txt/.md 语料，无需注册账号，练习数据保存在本地浏览器。"
+  zh_CN:
+    name: "TYPE 打字练习"
+    description: "基于真实文章的盲打/自适应打字练习：针对薄弱按键强化训练、跑基准测试、查看单键准确率热力图，可导入自己的 .txt/.md 语料，无需注册账号，练习数据保存在本地浏览器。"
+  en:
+    name: "TYPE Typing Practice"
+    description: "Adaptive typing practice on real prose: drill your weak keys, run timed benchmarks, and see per-key accuracy heatmaps. Import your own .txt/.md corpus, export your profile as JSON, and practice offline with no signup."

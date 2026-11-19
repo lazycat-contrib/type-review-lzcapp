@@ -1,0 +1,41 @@
+name: Build and publish LazyCat LPK
+
+on:
+  schedule:
+    # 上游版本随 UPSTREAM.conf 手动推进；此处仅作兜底重建（UTC）
+    - cron: "23 3 * * 1"
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Optional version to re-publish (defaults to package.yml version)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: lazycat_type_review
+  cancel-in-progress: false
+
+jobs:
+  lazycat:
+    uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
+    with:
+      operation: auto
+      config: .github/lazycat-action.yml
+      versioned-release-asset: true
+      # 静态页面构建：只需要 Node，pnpm 由 build.sh 自行安装
+      toolchains: node
+      node-version: 22.x
+      node-package-manager: npm
+    # 仅发布喵喵商店（MiaoMiao private store）；官方平台不发布
+    secrets:
+      APPSTORE_URL: ${{ secrets.APPSTORE_URL }}
+      APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}

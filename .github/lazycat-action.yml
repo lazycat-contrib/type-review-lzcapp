@@ -1,0 +1,34 @@
+version: 1
+
+project:
+  root: .
+  build_config: lzc-build.yml
+  package_file: package.yml
+  output: dist/type-review.lpk
+  target_arch: amd64
+
+update:
+  strategy: publish
+  # 上游无 Release 也无镜像；版本随打包仓库走（拉取的上游 commit 固定在 UPSTREAM.conf）。
+  version_source:
+    type: git
+    image: ""
+
+build:
+  toolchains:
+    - kind: node
+      version: 22.x
+  run_buildscript: true
+  # 静态页面：build.sh 在构建前按 UPSTREAM.conf 拉取上游源码并构建，产物落到 site/
+
+images: []
+
+stores:
+  private:
+    enabled: true
+    skip_if_version_exists: true
+    name: TYPE 打字练习
+    summary: "TYPE（type.review）懒猫微服打包：基于真实文章的自适应打字练习，薄弱按键强化训练 + 基准测试 + 单键准确率热力图，可导入自有语料，数据全部留在本机，MIT 开源。"
+  official:
+    # 只发布到喵喵商店，不提交官方商店审核
+    enabled: false

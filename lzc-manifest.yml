@@ -1,0 +1,37 @@
+application:
+  subdomain: typereview
+  multi_instance: false
+  public_path:
+    - /
+  upstreams:
+    # 静态页面打包：应用内容由 LPK 的 content 目录直接提供，
+    # 不启动任何容器服务。上游站点构建产物在 GitHub Actions 中生成。
+    - location: /
+      backend: file:///lzcapp/pkg/content/
+
+usage: |
+  TYPE（type.review）是一款基于真实文章的盲打 / 自适应打字练习工具：
+  针对薄弱按键强化训练、跑基准测试、查看单键准确率与热力图，
+  可导入自己的 .txt / .md 文本作为练习语料，无需注册账号。
+
+  【主要功能】
+  - 真实文章语料练习：内置英文长文语料库，逐字校对并实时统计准确率与速度。
+  - 自适应训练：定位薄弱按键，生成针对性练习；记录每键准确率并以热力图展示。
+  - 基准测试：固定长度段落计时，输出 WPM、原始速度与准确率。
+  - 打字音效：内置老式打字机音效（可关闭）。
+  - 文本库导入：在 Library 页导入自己的 .txt / .md 文件作为练习材料。
+  - 数据导出 / 导入：设置页可导出个人练习档案（JSON）并在另一台设备导入。
+
+  【使用说明】
+  - 打开即用，无需任何配置，也不需要账号登录。
+  - 本应用为离线静态页面，所有练习都在本机完成，不上传任何数据。
+  - 练习数据、设置与导入的文本都保存在浏览器本地（IndexedDB / localStorage），
+    卸载或清理浏览器数据后不会保留，重要数据请用「导出档案」备份。
+  - 导入语料与导出档案使用系统浏览器自带的文件选择框。
+  - 应用内的「站点统计」页依赖上游的 Cloudflare Pages Functions，
+    本地部署没有该后端，页面会给出提示，属正常现象。
+
+  【上游】
+  开源项目 https://github.com/xiaolai/type-review （MIT 许可）。
+  打包仓库按 UPSTREAM.conf 固定 commit 在 GitHub Actions 中拉取上游源码构建，
+  上游源码不随打包仓库分发。
